@@ -1,0 +1,151 @@
+/**
+ * ATLAS MBG — Official palette
+ * Floral White #FFF8F0 | Jasmine #F4D06F | Princeton Orange #FF8811
+ * Pearl Aqua #9DD9D2 | Space Indigo #392F5A
+ */
+
+:root {
+  --floral-white: #fff8f0;
+  --jasmine: #f4d06f;
+  --princeton-orange: #ff8811;
+  --pearl-aqua: #9dd9d2;
+  --space-indigo: #392f5a;
+
+  --mbg-gradient-hero: linear-gradient(135deg, var(--space-indigo) 0%, #4a3d72 45%, var(--princeton-orange) 100%);
+  --mbg-gradient-soft: linear-gradient(160deg, var(--floral-white) 0%, rgba(157, 217, 210, 0.2) 50%, rgba(244, 208, 111, 0.15) 100%);
+  --mbg-gradient-card: linear-gradient(145deg, rgba(255, 248, 240, 0.95), rgba(157, 217, 210, 0.12));
+}
+
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 100% 0%, rgba(157, 217, 210, 0.18), transparent 50%),
+    radial-gradient(ellipse 60% 40% at 0% 100%, rgba(244, 208, 111, 0.12), transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(57, 47, 90, 0.02), transparent 70%);
+  background-attachment: fixed;
+}
+
+.dark-theme body,
+body.dark-theme {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 100% 0%, rgba(157, 217, 210, 0.08), transparent 50%),
+    radial-gradient(ellipse 60% 40% at 0% 100%, rgba(255, 136, 17, 0.06), transparent 45%);
+}
+
+/* Themed page shell */
+.mbg-page-shell {
+  position: relative;
+  min-height: 100%;
+  isolation: isolate;
+}
+
+.mbg-page-shell > :not(.mbg-bg-layer) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Cards with subtle MBG corner accent */
+.card {
+  background: var(--mbg-gradient-card);
+  border-color: var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 72px;
+  height: 72px;
+  background: radial-gradient(circle at 100% 0%, rgba(157, 217, 210, 0.25), transparent 70%);
+  pointer-events: none;
+}
+
+.dark-theme .card {
+  background: var(--bg-card);
+}
+
+.dark-theme .card::before {
+  background: radial-gradient(circle at 100% 0%, rgba(255, 136, 17, 0.12), transparent 70%);
+}
+
+/* Stat cards palette */
+.stat-card-blue {
+  background: linear-gradient(135deg, var(--space-indigo), #4d4080) !important;
+  color: var(--floral-white) !important;
+}
+
+.stat-card-green {
+  background: linear-gradient(135deg, var(--pearl-aqua), #7ec9c0) !important;
+  color: var(--space-indigo) !important;
+}
+
+.stat-card-orange {
+  background: linear-gradient(135deg, var(--princeton-orange), var(--jasmine)) !important;
+  color: var(--space-indigo) !important;
+}
+
+.stat-card-purple {
+  background: linear-gradient(135deg, var(--space-indigo), var(--princeton-orange)) !important;
+  color: var(--floral-white) !important;
+}
+
+.form-control {
+  background-color: var(--floral-white);
+}
+
+.dark-theme .form-control {
+  background-color: var(--bg-card);
+  color: var(--text);
+}
+
+.form-control:focus {
+  border-color: var(--pearl-aqua);
+  box-shadow: 0 0 0 3px rgba(157, 217, 210, 0.35);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--space-indigo), #4a3d72);
+  border: none;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--primary-hover), var(--space-indigo));
+  box-shadow: 0 4px 14px rgba(57, 47, 90, 0.25);
+}
+
+.table-responsive {
+  background: var(--bg-card);
+}
+
+.dark-theme .table-responsive {
+  background: var(--bg-card);
+}
+
+.table th {
+  background: linear-gradient(180deg, rgba(157, 217, 210, 0.2), rgba(255, 248, 240, 0.5));
+  color: var(--space-indigo);
+}
+
+.dark-theme .table th {
+  background: rgba(57, 47, 90, 0.5);
+  color: var(--pearl-aqua);
+}
+
+.badge-success {
+  background-color: var(--success-light);
+  color: #2a6b63;
+  font-weight: 600;
+}
+
+.badge-warning {
+  background-color: var(--warning-light);
+  color: #8a6d1a;
+}
+
+.badge-danger {
+  background-color: var(--danger-light);
+  color: #b35a00;
+}
