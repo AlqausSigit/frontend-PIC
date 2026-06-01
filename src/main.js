@@ -16,3 +16,4 @@ app.use(pinia)
 app.use(router)
 
 app.mount('#app')
+console.log("Checking App Mount");

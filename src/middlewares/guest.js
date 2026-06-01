@@ -6,7 +6,11 @@ export default function guest({ next }) {
     if (user && user.role_raw === 'siswa') {
       return next('/siswa/dashboard');
     }
-    return next('/dashboard');
+    if (user && (user.role_raw === 'admin' || user.role_raw === 'petugas')) {
+      return next('/dashboard');
+    }
+    // Invalid role or corrupted user data, clear it.
+    authService.logout();
   }
   return next();
 }

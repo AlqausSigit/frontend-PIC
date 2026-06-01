@@ -221,7 +221,8 @@ const routes = [
     redirect: () => {
       const currentUser = authService.getCurrentUser();
       if (currentUser) {
-        return currentUser.role_raw === 'siswa' ? '/siswa/dashboard' : '/dashboard';
+        if (currentUser.role_raw === 'siswa') return '/siswa/dashboard';
+        if (currentUser.role_raw === 'admin' || currentUser.role_raw === 'petugas') return '/dashboard';
       }
       return '/login';
     }
