@@ -6,76 +6,82 @@ function mockSiswaGetAll() {
   return getDB(TABLES.SISWA);
 }
 
+function mockSiswaCreate(data) {
+  const db = getDB(TABLES.SISWA);
+  const newSiswa = {
+    id: Date.now().toString(),
+    status: 'Belum Mengambil',
+    wadah: '',
+    ...data
+  };
+  db.unshift(newSiswa);
+  saveDB(TABLES.SISWA, db);
+  
+  // Update student count in Class DB (which uses jumlah_siswa column)
+  const classes = getDB(TABLES.KELAS);
+  const classObj = classes.find(c => c.nama_kelas === data.kelas || c.name === data.kelas);
+  if (classObj) {
+    classObj.jumlah_siswa = (classObj.jumlah_siswa || 0) + 1;
+    saveDB(TABLES.KELAS, classes);
+  }
+  
+  logActivity(1, 'Tambah Siswa', `Menambahkan siswa baru: ${data.name}`);
+  return newSiswa;
+}
+
+function mockSiswaUpdate(id, data) {
+  const db = getDB(TABLES.SISWA);
+  const index = db.findIndex(s => s.id === id);
+  if (index !== -1) {
+    const oldClass = db[index].kelas;
+    db[index] = { ...db[index], ...data };
+    saveDB(TABLES.SISWA, db);
+    
+    // Adjust class counts if class changed
+    if (oldClass !== data.kelas) {
+      const classes = getDB(TABLES.KELAS);
+      const oldClassObj = classes.find(c => c.nama_kelas === oldClass || c.name === oldClass);
+      if (oldClassObj) oldClassObj.jumlah_siswa = Math.max(0, (oldClassObj.jumlah_siswa || 0) - 1);
+      const newClassObj = classes.find(c => c.nama_kelas === data.kelas || c.name === data.kelas);
+      if (newClassObj) newClassObj.jumlah_siswa = (newClassObj.jumlah_siswa || 0) + 1;
+      saveDB(TABLES.KELAS, classes);
+    }
+    
+    logActivity(1, 'Edit Siswa', `Mengubah data siswa: ${db[index].name}`);
+    return db[index];
+  }
+  return null;
+}
+
+function mockSiswaDelete(id) {
+  const db = getDB(TABLES.SISWA);
+  const student = db.find(s => s.id === id);
+  if (student) {
+    const filtered = db.filter(s => s.id !== id);
+    saveDB(TABLES.SISWA, filtered);
+    
+    // Update class count
+    const classes = getDB(TABLES.KELAS);
+    const classObj = classes.find(c => c.nama_kelas === student.kelas || c.name === student.kelas);
+    if (classObj) {
+      classObj.jumlah_siswa = Math.max(0, (classObj.jumlah_siswa || 0) - 1);
+      saveDB(TABLES.KELAS, classes);
+    }
+    
+    logActivity(1, 'Hapus Siswa', `Menghapus siswa: ${student.name}`);
+    return true;
+  }
+  return false;
+}
+
 const siswaApi = {
   getAll: apiCall(mockSiswaGetAll, usersRemote.getSiswaAll),
   getById(id) {
     return getDB(TABLES.SISWA).find(s => s.id === id);
   },
-  create(data) {
-      const db = getDB(TABLES.SISWA);
-      const newSiswa = {
-        id: Date.now().toString(),
-        status: 'Belum Mengambil',
-        wadah: '',
-        ...data
-      };
-      db.unshift(newSiswa);
-      saveDB(TABLES.SISWA, db);
-      
-      // Update student count in Class DB (which uses jumlah_siswa column)
-      const classes = getDB(TABLES.KELAS);
-      const classObj = classes.find(c => c.nama_kelas === data.kelas || c.name === data.kelas);
-      if (classObj) {
-        classObj.jumlah_siswa = (classObj.jumlah_siswa || 0) + 1;
-        saveDB(TABLES.KELAS, classes);
-      }
-      
-      logActivity(1, 'Tambah Siswa', `Menambahkan siswa baru: ${data.name}`);
-      return newSiswa;
-  },
-  update(id, data) {
-      const db = getDB(TABLES.SISWA);
-      const index = db.findIndex(s => s.id === id);
-      if (index !== -1) {
-        const oldClass = db[index].kelas;
-        db[index] = { ...db[index], ...data };
-        saveDB(TABLES.SISWA, db);
-        
-        // Adjust class counts if class changed
-        if (oldClass !== data.kelas) {
-          const classes = getDB(TABLES.KELAS);
-          const oldClassObj = classes.find(c => c.nama_kelas === oldClass || c.name === oldClass);
-          if (oldClassObj) oldClassObj.jumlah_siswa = Math.max(0, (oldClassObj.jumlah_siswa || 0) - 1);
-          const newClassObj = classes.find(c => c.nama_kelas === data.kelas || c.name === data.kelas);
-          if (newClassObj) newClassObj.jumlah_siswa = (newClassObj.jumlah_siswa || 0) + 1;
-          saveDB(TABLES.KELAS, classes);
-        }
-        
-        logActivity(1, 'Edit Siswa', `Mengubah data siswa: ${db[index].name}`);
-        return db[index];
-      }
-      return null;
-  },
-  delete(id) {
-      const db = getDB(TABLES.SISWA);
-      const student = db.find(s => s.id === id);
-      if (student) {
-        const filtered = db.filter(s => s.id !== id);
-        saveDB(TABLES.SISWA, filtered);
-        
-        // Update class count
-        const classes = getDB(TABLES.KELAS);
-        const classObj = classes.find(c => c.nama_kelas === student.kelas || c.name === student.kelas);
-        if (classObj) {
-          classObj.jumlah_siswa = Math.max(0, (classObj.jumlah_siswa || 0) - 1);
-          saveDB(TABLES.KELAS, classes);
-        }
-        
-        logActivity(1, 'Hapus Siswa', `Menghapus siswa: ${student.name}`);
-        return true;
-      }
-      return false;
-  }
+  create: apiCall(mockSiswaCreate, usersRemote.createSiswa),
+  update: apiCall(mockSiswaUpdate, usersRemote.updateSiswa),
+  delete: apiCall(mockSiswaDelete, usersRemote.deleteSiswa)
 };
 
 function mockPenggunaGetAll() {

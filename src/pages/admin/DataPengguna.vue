@@ -13,11 +13,16 @@ const showModal = ref(false)
 const isEdit = ref(false)
 const modalError = ref('')
 
+const classes = ref([])
+
 const form = ref({
   id: '',
   name: '',
   username: '',
   role: 'Petugas',
+  nis: '',
+  kelas: '',
+  gender: 'Laki-laki',
   phone: '',
   status: 'Aktif'
 })
@@ -25,6 +30,11 @@ const form = ref({
 const loadData = async () => {
   try {
     users.value = (await api.pengguna?.getAll?.()) || []
+    classes.value = (await api.kelas?.getAll?.()) || []
+    // Set default class if available
+    if (classes.value.length > 0) {
+      form.value.kelas = classes.value[0].name
+    }
   } catch (e) {
     console.error('[DataPengguna]', e)
     users.value = []
@@ -63,6 +73,9 @@ const openAddModal = () => {
     name: '',
     username: '',
     role: 'Petugas',
+    nis: '',
+    kelas: classes.value[0]?.name || '',
+    gender: 'Laki-laki',
     phone: '',
     status: 'Aktif'
   }
@@ -72,30 +85,61 @@ const openAddModal = () => {
 
 const openEditModal = (item) => {
   isEdit.value = true
-  form.value = { ...item }
+  form.value = { 
+    id: item.id,
+    name: item.nama || item.name || '',
+    username: item.username || '',
+    role: item.role === 'Administrator' ? 'Administrator' : (item.role === 'Siswa' ? 'Siswa' : 'Petugas'),
+    nis: item.nis || '',
+    kelas: item.kelas || '',
+    gender: item.gender || 'Laki-laki',
+    phone: item.phone || '',
+    status: item.status || 'Aktif'
+  }
   modalError.value = ''
   showModal.value = true
 }
 
 const submitForm = async () => {
-  if (!form.value.name || !form.value.username) {
-    modalError.value = 'Nama dan Username wajib diisi'
+  if (!form.value.name) {
+    modalError.value = 'Nama lengkap wajib diisi'
+    return
+  }
+  if (form.value.role !== 'Siswa' && !form.value.username) {
+    modalError.value = 'Username wajib diisi'
+    return
+  }
+  if (form.value.role === 'Siswa' && !form.value.nis) {
+    modalError.value = 'NIS wajib diisi'
     return
   }
 
-  if (!isEdit.value) {
-    const existing = users.value.find(u => u.username.toLowerCase() === form.value.username.toLowerCase())
-    if (existing) {
-      modalError.value = 'Username sudah dipakai'
-      return
+  try {
+    if (!isEdit.value) {
+      if (form.value.role !== 'Siswa') {
+        const existing = users.value.find(u => u.username && u.username.toLowerCase() === form.value.username.toLowerCase())
+        if (existing) {
+          modalError.value = 'Username sudah dipakai'
+          return
+        }
+      } else {
+        const existing = users.value.find(u => u.nis === form.value.nis || u.username === form.value.nis)
+        if (existing) {
+          modalError.value = 'NIS sudah terdaftar'
+          return
+        }
+      }
+      await api.pengguna.create(form.value)
+      toast.success('Pengguna berhasil ditambahkan')
+    } else {
+      await api.pengguna.update(form.value.id, form.value)
+      toast.success('Pengguna berhasil diupdate')
     }
-    await api.pengguna.create(form.value)
-  } else {
-    await api.pengguna.update(form.value.id, form.value)
+    showModal.value = false
+    await loadData()
+  } catch (err) {
+    modalError.value = err.response?.data?.message || 'Gagal menyimpan data pengguna'
   }
-
-  showModal.value = false
-  await loadData()
 }
 
 const handleDelete = async (id) => {
@@ -206,9 +250,15 @@ const handleDelete = async (id) => {
           <input v-model="form.name" class="form-control" placeholder="Masukkan nama lengkap" />
         </div>
 
-        <div class="form-group">
+        <div v-if="form.role !== 'Siswa'" class="form-group">
           <label class="form-label">Username</label>
           <input v-model="form.username" class="form-control" placeholder="Username untuk login" :readonly="isEdit" />
+        </div>
+
+        <div v-if="form.role === 'Siswa'" class="form-group">
+          <label class="form-label">NIS (Nomor Induk Siswa)</label>
+          <input v-model="form.nis" class="form-control" placeholder="Contoh: 20427" :readonly="isEdit" />
+          <span style="font-size: 0.72rem; color: #FF8811; margin-top: 4px; display: block;">*Username & Password login otomatis menggunakan NIS ini.</span>
         </div>
 
         <div class="form-row">
@@ -217,7 +267,7 @@ const handleDelete = async (id) => {
             <select v-model="form.role" class="form-control">
               <option>Administrator</option>
               <option>Petugas</option>
-              <option>Guru</option>
+              <option>Siswa</option>
             </select>
           </div>
           <div class="form-group">
@@ -225,6 +275,22 @@ const handleDelete = async (id) => {
             <select v-model="form.status" class="form-control">
               <option>Aktif</option>
               <option>Nonaktif</option>
+            </select>
+          </div>
+        </div>
+
+        <div v-if="form.role === 'Siswa'" class="form-row">
+          <div class="form-group">
+            <label class="form-label">Kelas</label>
+            <select v-model="form.kelas" class="form-control">
+              <option v-for="c in classes" :key="c.id" :value="c.name">{{ c.name }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Jenis Kelamin</label>
+            <select v-model="form.gender" class="form-control">
+              <option>Laki-laki</option>
+              <option>Perempuan</option>
             </select>
           </div>
         </div>

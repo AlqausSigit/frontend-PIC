@@ -298,11 +298,31 @@ export function seedGuruIfEmpty() {
   return INITIAL_GURU;
 }
 
+/**
+ * Isi data siswa dari INITIAL_SISWA jika localStorage kosong atau
+ * jumlah siswa lebih sedikit dari data awal (migrasi tambah data).
+ * Tidak menghapus data lain (transaksi, guru, dll).
+ */
+export function seedSiswaIfEmpty() {
+  const existing = getDB(TABLES.SISWA);
+  if (Array.isArray(existing) && existing.length >= INITIAL_SISWA.length) {
+    return existing; // sudah lengkap, tidak perlu seed ulang
+  }
+  // Gabungkan: siswa yang sudah ada di localStorage (bisa sudah diedit)
+  // ditambah siswa baru dari INITIAL_SISWA yang belum ada
+  const existingIds = new Set(existing.map(s => String(s.id)));
+  const toAdd = INITIAL_SISWA.filter(s => !existingIds.has(String(s.id)));
+  const merged = [...existing, ...toAdd];
+  saveDB(TABLES.SISWA, merged);
+  return merged;
+}
+
 export function initializeDB() {
   try {
     const stored = localStorage.getItem(DB_INITIALIZED_KEY);
 
     if (!stored) {
+      // Fresh install: seed semua data awal
       seedFullDatabase();
       if (!localStorage.getItem(CONFIG_KEY)) {
         localStorage.setItem(
@@ -313,15 +333,18 @@ export function initializeDB() {
           })
         );
       }
-      localStorage.setItem(DB_INITIALIZED_KEY, 'v3_guru');
+      localStorage.setItem(DB_INITIALIZED_KEY, 'v4_siswa');
       return;
     }
 
-    // Migrasi v2 → v3: hanya tambah guru, jangan reset seluruh database
+    // Migrasi v2 → v3: hanya tambah guru
     seedGuruIfEmpty();
 
-    if (stored !== 'v3_guru') {
-      localStorage.setItem(DB_INITIALIZED_KEY, 'v3_guru');
+    // Migrasi v3 → v4: tambah/lengkapi data siswa tanpa reset database
+    seedSiswaIfEmpty();
+
+    if (stored !== 'v4_siswa') {
+      localStorage.setItem(DB_INITIALIZED_KEY, 'v4_siswa');
     }
   } catch (e) {
     console.error('[ATLAS] initializeDB error:', e);

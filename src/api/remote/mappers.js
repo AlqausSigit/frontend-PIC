@@ -23,6 +23,12 @@ export function mapApiUser(u, extra = {}) {
     role: mapRoleLabel(role_raw),
     role_raw,
     status: 'Aktif',
+    kelas: u.kelas || 'XI TJKT 1',
+    kelas_id: u.kelas_id,
+    nis: u.nis || u.username,
+    foto: u.foto || null,
+    gender: u.gender || null,
+    phone: u.phone || null,
     ...extra
   }
 }

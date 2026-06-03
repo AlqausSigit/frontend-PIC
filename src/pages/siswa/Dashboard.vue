@@ -32,7 +32,7 @@ const updateClock = () => {
 
 // Animated counter state
 const displayStats = ref({ totalAmbil: 0, kaloriMinggu: 0, healthScore: 0 })
-const rawStats = { totalAmbil: 18, kaloriMinggu: 3850, healthScore: 92 }
+const rawStats = ref({ totalAmbil: 0, kaloriMinggu: 0, healthScore: 0 })
 
 const animateCounter = (key, target, duration = 1200) => {
   const start = 0
@@ -114,22 +114,50 @@ onMounted(async () => {
   clockInterval = setInterval(updateClock, 1000)
 
   try {
-    const menu = await api.jadwal.getHariIni?.()
-    if (menu) {
-      todayMenu.value = menu
-    } else {
-      const menus = await api.jadwal.getAll()
-      todayMenu.value = menus.length > 0 ? menus[0] : { menu: 'Nasi Liwet, Ayam Bakar, Lalapan, Apel', kalori: '620 kkal' }
+    const stats = await api.dashboard.getStudentDashboard()
+    if (stats) {
+      rawStats.value.totalAmbil = stats.totalAmbil
+      rawStats.value.kaloriMinggu = stats.kaloriMinggu
+      rawStats.value.healthScore = stats.healthScore
+
+      if (stats.todayNutrition) {
+        const nutKarbo = nutritionData.value.find(n => n.label === 'Karbohidrat')
+        if (nutKarbo) nutKarbo.value = stats.todayNutrition.karbohidrat
+        const nutProtein = nutritionData.value.find(n => n.label === 'Protein')
+        if (nutProtein) nutProtein.value = stats.todayNutrition.protein
+        const nutLemak = nutritionData.value.find(n => n.label === 'Lemak')
+        if (nutLemak) nutLemak.value = stats.todayNutrition.lemak
+        const nutSerat = nutritionData.value.find(n => n.label === 'Serat')
+        if (nutSerat) nutSerat.value = stats.todayNutrition.serat
+      }
+
+      if (stats.menuHariIni) {
+        todayMenu.value = stats.menuHariIni
+      }
     }
   } catch (err) {
-    todayMenu.value = { menu: 'Nasi Liwet, Ayam Bakar, Lalapan, Apel', kalori: '620 kkal' }
+    console.error('Gagal memuat statistik siswa:', err)
+  }
+
+  if (!todayMenu.value) {
+    try {
+      const menu = await api.jadwal.getHariIni?.()
+      if (menu) {
+        todayMenu.value = menu
+      } else {
+        const menus = await api.jadwal.getAll()
+        todayMenu.value = menus.length > 0 ? menus[0] : { menu: 'Nasi Liwet, Ayam Bakar, Lalapan, Apel', kalori: '620 kkal' }
+      }
+    } catch (err) {
+      todayMenu.value = { menu: 'Nasi Liwet, Ayam Bakar, Lalapan, Apel', kalori: '620 kkal' }
+    }
   }
 
   // Run animated counters on mount
   setTimeout(() => {
-    animateCounter('totalAmbil', rawStats.totalAmbil, 1000)
-    animateCounter('kaloriMinggu', rawStats.kaloriMinggu, 1400)
-    animateCounter('healthScore', rawStats.healthScore, 1200)
+    animateCounter('totalAmbil', rawStats.value.totalAmbil, 1000)
+    animateCounter('kaloriMinggu', rawStats.value.kaloriMinggu, 1400)
+    animateCounter('healthScore', rawStats.value.healthScore, 1200)
   }, 300)
 })
 

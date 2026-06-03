@@ -51,8 +51,24 @@ function mockGetOverview() {
     };
 }
 
+function mockGetStudentDashboard() {
+  return {
+    totalAmbil: 18,
+    kaloriMinggu: 3850,
+    healthScore: 92,
+    todayNutrition: { karbohidrat: 78, protein: 62, lemak: 45, serat: 55 },
+    menuHariIni: { menu: 'Nasi Liwet, Ayam Bakar, Lalapan, Apel', kalori: '620 kkal' },
+    history: [
+      { type: 'ambil', label: 'Ambil MBG', time: '07:12', date: 'Hari ini' },
+      { type: 'feedback', label: 'Beri Umpan Balik', time: '13:05', date: 'Kemarin' },
+      { type: 'kembali', label: 'Kembalikan wadah', time: '12:50', date: 'Kemarin' }
+    ]
+  };
+}
+
 export const dashboardApi = {
   getOverview: apiCall(mockGetOverview, dashboardRemote.getOverview),
+  getStudentDashboard: apiCall(mockGetStudentDashboard, dashboardRemote.getStudentDashboard),
 
   async getSmartToday() {
     const overview = await this.getOverview();

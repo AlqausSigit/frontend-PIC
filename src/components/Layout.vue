@@ -23,7 +23,7 @@ import MbgBackground from '@/components/theme/MbgBackground.vue'
     </div>
   </div>
 </template>
-
+ 
 <style scoped>
 .layout-wrapper {
   display: flex;

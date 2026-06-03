@@ -16,3 +16,15 @@ export async function getOverview() {
     chartGizi: data.chartGizi || []
   }
 }
+
+export async function getStudentDashboard() {
+  const { data } = await http.get('/dashboard/siswa')
+  return {
+    totalAmbil: data.total_ambil ?? 0,
+    kaloriMinggu: data.kalori_minggu ?? 0,
+    healthScore: data.health_score ?? 0,
+    todayNutrition: data.today_nutrition || { karbohidrat: 0, protein: 0, lemak: 0, serat: 0 },
+    menuHariIni: data.menu_hari_ini || null,
+    history: data.history || []
+  }
+}

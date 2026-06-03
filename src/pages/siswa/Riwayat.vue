@@ -8,8 +8,15 @@ const summary = ref({ history: [] })
 
 const user = computed(() => authStore.currentUser || {})
 
-onMounted(() => {
-  summary.value = api.dashboard.getStudentPortalSummary(user.value.id || user.value.username)
+onMounted(async () => {
+  try {
+    const stats = await api.dashboard.getStudentDashboard()
+    if (stats && stats.history) {
+      summary.value = { history: stats.history }
+    }
+  } catch (err) {
+    console.error('Gagal mengambil riwayat aktivitas:', err)
+  }
 })
 </script>
 

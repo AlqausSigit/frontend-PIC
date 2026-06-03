@@ -20,13 +20,24 @@ export async function getReturns() {
 
 export async function inputPengambilan(form) {
   try {
-    const kelasList = await http.get('/kelas')
-    const kelas = kelasList.data
-    const kelasId = Array.isArray(kelas) && kelas[0] ? kelas[0].id : 1
+    const config = JSON.parse(localStorage.getItem('atlas_config') || '{}')
+    const currentUser = config.currentUser
+
+    let kelasId = 1
+    let jumlahPorsi = 30
+
+    if (currentUser && currentUser.role_raw === 'siswa') {
+      kelasId = currentUser.kelas_id || 1
+      jumlahPorsi = 1
+    } else {
+      const kelasList = await http.get('/kelas')
+      const kelas = kelasList.data
+      kelasId = Array.isArray(kelas) && kelas[0] ? kelas[0].id : 1
+    }
 
     await http.post('/mbg/ambil', {
       kelas_id: kelasId,
-      jumlah_porsi: 30
+      jumlah_porsi: jumlahPorsi
     })
     return { success: true }
   } catch (err) {

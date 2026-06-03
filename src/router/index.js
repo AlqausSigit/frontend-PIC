@@ -215,6 +215,10 @@ const routes = [
       }
     ]
   },
+  {
+    path: '/siswadashboard',
+    redirect: '/siswa/dashboard'
+  },
   // Catch all redirect
   {
     path: '/:pathMatch(.*)*',
